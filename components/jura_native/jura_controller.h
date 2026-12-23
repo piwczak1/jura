@@ -214,7 +214,7 @@ class JuraController : public TransportSink {
         if (!api_recipe_refresh_only_) text("command_result", "Reading saved settings before brew");
         text("command_recipe_status", "Reading machine settings");
       }
-      if (r.kind == Kind::RECIPE_PROBE) text("espresso_probe_result", "Sent @TM:50; waiting for response");
+      if (r.kind == Kind::RECIPE_PROBE) text("espresso_probe_result", "Sent @TM:41,02; waiting for response");
       if (r.kind == Kind::BREW) {
         brew_sent_ = true;
         brew_sent_at_ = now;
@@ -446,8 +446,8 @@ class JuraController : public TransportSink {
     probe_pending_ = true;
     text("espresso_probe_raw", "");
     text("espresso_probe_settings", "");
-    text("espresso_probe_result", "Queued read-only PMode slot-count request");
-    control_.push_back({"@TM:50", Kind::RECIPE_PROBE, true});
+    text("espresso_probe_result", "Queued read-only espresso settings request");
+    control_.push_back({"@TM:41,02", Kind::RECIPE_PROBE, true});
     return true;
   }
   // Compatibility with existing button lambdas; new cards should call named methods.
@@ -858,7 +858,7 @@ class JuraController : public TransportSink {
       saved_recipe_fallback_("Settings read timed out; select drink or Reset Recipe to retry");
     if (kind == Kind::RECIPE_PROBE) {
       probe_pending_ = false;
-      if (!success) text("espresso_probe_result", "Timeout: no PMode slot-count response; not retried");
+      if (!success) text("espresso_probe_result", "Timeout: no settings response; not retried");
     }
     if (kind == Kind::SAVED_RECIPE && api_recipe_joined_) {
       api_recipe_joined_ = false;
@@ -884,9 +884,6 @@ class JuraController : public TransportSink {
     }
   }
   void received(const std::string &frame, bool encrypted) override {
-    trace(std::string("UART frame received (") +
-          (encrypted ? "encrypted" : "plaintext") + "): " + frame);
-
     // Accept HM requests with plaintext or encrypted framing.
     if (encrypted || frame == "@HM" || starts_(frame, "@HM:")) {
       receive_at_(frame);
@@ -1280,29 +1277,15 @@ class JuraController : public TransportSink {
     update_status_();
   }
   void parse_espresso_probe_(const std::string &frame) {
-  text("espresso_probe_raw", frame);
-  text("espresso_probe_settings", "");
-
-  if (frame == "@tm:D0") {
-    text("espresso_probe_settings",
-         "Machine reports no programmable recipe slots");
+    text("espresso_probe_raw", frame);
+    std::array<int32_t, ATTRIBUTE_COUNT> values;
+    std::string decoded, error;
+    const bool valid = decode_saved_recipe_(frame, 2, values, decoded, error);
+    text("espresso_probe_settings", decoded);
     text("espresso_probe_result",
-         "PMode unsupported: @tm:D0");
-  } else if (starts_(frame, "@tm:50,")) {
-    text("espresso_probe_settings",
-         "PMode slot-count response received; decoding pending");
-    text("espresso_probe_result",
-         "PMode response received; raw data captured");
-  } else if (starts_(frame, "@an:error")) {
-    text("espresso_probe_result",
-         "Machine returned an error: " + frame);
-  } else {
-    text("espresso_probe_result",
-         "Unexpected PMode response: " + frame);
+         valid ? "Valid response; compare decoded settings with machine screen" : error);
+    trace("Espresso settings probe: " + decoded);
   }
-
-  trace("PMode slot-count probe: " + frame);
-}
   bool decode_saved_recipe_(const std::string &frame, uint8_t code,
                             std::array<int32_t, ATTRIBUTE_COUNT> &values, std::string &decoded,
                             std::string &error) const {
