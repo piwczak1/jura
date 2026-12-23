@@ -446,8 +446,8 @@ class JuraController : public TransportSink {
     probe_pending_ = true;
     text("espresso_probe_raw", "");
     text("espresso_probe_settings", "");
-    text("espresso_probe_result", "Queued read-only espresso settings request");
-    control_.push_back({"@TM:41,02", Kind::RECIPE_PROBE, true});
+    text("espresso_probe_result", "Queued read-only PMode slot-count request");
+    control_.push_back({"@TM:50", Kind::RECIPE_PROBE, true});
     return true;
   }
   // Compatibility with existing button lambdas; new cards should call named methods.
