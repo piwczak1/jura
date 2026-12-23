@@ -214,7 +214,7 @@ class JuraController : public TransportSink {
         if (!api_recipe_refresh_only_) text("command_result", "Reading saved settings before brew");
         text("command_recipe_status", "Reading machine settings");
       }
-      if (r.kind == Kind::RECIPE_PROBE) text("espresso_probe_result", "Sent @TM:41,02; waiting for response");
+      if (r.kind == Kind::RECIPE_PROBE) text("espresso_probe_result", "Sent @TM:50; waiting for response");
       if (r.kind == Kind::BREW) {
         brew_sent_ = true;
         brew_sent_at_ = now;
