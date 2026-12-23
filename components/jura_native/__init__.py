@@ -28,9 +28,9 @@ TEXT = {
     "tray_status": "Tray Status", "water_tank_status": "Water Tank Status",
     "strength_choices": "Jura Current Strength Choices", "temperature_choices": "Jura Current Temperature Choices",
     "grinder_choices": "Jura Current Grinder Choices",
-    "espresso_probe_result": "Jura PMode Probe Result",
-    "espresso_probe_raw": "Jura PMode Probe Raw",
-    "espresso_probe_settings": "Jura PMode Slot Count",
+    "espresso_probe_result": "Jura Espresso Probe Result",
+    "espresso_probe_raw": "Jura Espresso Probe Raw",
+    "espresso_probe_settings": "Jura Espresso Probe Settings",
     "recipe_source": "Jura Recipe Source", "recipe_status": "Jura Recipe Status",
     "saved_recipe_raw": "Jura Saved Recipe Raw",
     "command_recipe_source": "Jura Command Recipe Source",
@@ -64,7 +64,7 @@ NUMBERS = {"water_amount": (3, "Jura Water Amount", "ml"), "milk_amount": (4, "J
            "milk_pause": (7, "Jura Milk Pause", "s")}
 BUTTONS = {"brew": (0, "Jura Brew"), "reset_recipe": (1, "Jura Reset Recipe"),
            "refresh": (2, "Jura Refresh"), "power_off": (3, "Turn Off"),
-           "espresso_probe": (4, "Jura Read PMode Slot Count")}
+           "espresso_probe": (4, "Jura Read Espresso Settings")}
 
 
 def response(value):
