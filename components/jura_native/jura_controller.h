@@ -1280,15 +1280,29 @@ class JuraController : public TransportSink {
     update_status_();
   }
   void parse_espresso_probe_(const std::string &frame) {
-    text("espresso_probe_raw", frame);
-    std::array<int32_t, ATTRIBUTE_COUNT> values;
-    std::string decoded, error;
-    const bool valid = decode_saved_recipe_(frame, 2, values, decoded, error);
-    text("espresso_probe_settings", decoded);
+  text("espresso_probe_raw", frame);
+  text("espresso_probe_settings", "");
+
+  if (frame == "@tm:D0") {
+    text("espresso_probe_settings",
+         "Machine reports no programmable recipe slots");
     text("espresso_probe_result",
-         valid ? "Valid response; compare decoded settings with machine screen" : error);
-    trace("Espresso settings probe: " + decoded);
+         "PMode unsupported: @tm:D0");
+  } else if (starts_(frame, "@tm:50,")) {
+    text("espresso_probe_settings",
+         "PMode slot-count response received; decoding pending");
+    text("espresso_probe_result",
+         "PMode response received; raw data captured");
+  } else if (starts_(frame, "@an:error")) {
+    text("espresso_probe_result",
+         "Machine returned an error: " + frame);
+  } else {
+    text("espresso_probe_result",
+         "Unexpected PMode response: " + frame);
   }
+
+  trace("PMode slot-count probe: " + frame);
+}
   bool decode_saved_recipe_(const std::string &frame, uint8_t code,
                             std::array<int32_t, ATTRIBUTE_COUNT> &values, std::string &decoded,
                             std::string &error) const {
