@@ -64,7 +64,7 @@ NUMBERS = {"water_amount": (3, "Jura Water Amount", "ml"), "milk_amount": (4, "J
            "milk_pause": (7, "Jura Milk Pause", "s")}
 BUTTONS = {"brew": (0, "Jura Brew"), "reset_recipe": (1, "Jura Reset Recipe"),
            "refresh": (2, "Jura Refresh"), "power_off": (3, "Turn Off"),
-           "espresso_probe": (4, "Jura Read Espresso Settings")}
+           "espresso_probe": (4, "Jura Read PMode Slot Count")}
 
 
 def response(value):
