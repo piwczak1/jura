@@ -858,7 +858,7 @@ class JuraController : public TransportSink {
       saved_recipe_fallback_("Settings read timed out; select drink or Reset Recipe to retry");
     if (kind == Kind::RECIPE_PROBE) {
       probe_pending_ = false;
-      if (!success) text("espresso_probe_result", "Timeout: no settings response; not retried");
+      if (!success) text("espresso_probe_result", "Timeout: no PMode slot-count response; not retried");
     }
     if (kind == Kind::SAVED_RECIPE && api_recipe_joined_) {
       api_recipe_joined_ = false;
