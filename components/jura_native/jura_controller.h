@@ -883,10 +883,11 @@ class JuraController : public TransportSink {
       refresh();
     }
   }
-  void received(const std::string &frame, bool encrypted) override {void received(const std::string &frame, bool encrypted) override {
+  void received(const std::string &frame, bool encrypted) override {
     trace(std::string("UART frame received (") +
           (encrypted ? "encrypted" : "plaintext") + "): " + frame);
-   // Accept HM requests with plaintext or encrypted framing.
+
+    // Accept HM requests with plaintext or encrypted framing.
     if (encrypted || frame == "@HM" || starts_(frame, "@HM:")) {
       receive_at_(frame);
       return;
